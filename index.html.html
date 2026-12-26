@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISA</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Great Vibes, Cormorant Garamond, Lora & Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --navy: #0b1b3a;
+      --royal: #1d3f7a;
+      --sky: #4a90d9;
+      --ice: #d6e8ff;
+      --slate: #6e8bb0;
+      --marigold: #e89b2d;
+      --marigold-soft: #f6c46d;
+      --parchment-top: #fbf8f1;
+      --parchment-bot: #f0f5fc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background: radial-gradient(circle at 20% 20%, #173466 0%, #0b1b3a 55%, #071226 100%);
+      color: #16294a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-poem {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-ui {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .font-lora {
+      font-family: 'Lora', serif;
+    }
+
+    /* Subtle Ambient Talavera-inspired background overlay */
+    .talavera-bg {
+      background-image:
+        radial-gradient(rgba(214, 232, 255, 0.08) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(74, 144, 217, 0.07) 1.5px, transparent 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+    }
+
+    /* Floating sparkles & marigold/blue petals */
+    #petals-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .floating-item {
+      position: absolute;
+      top: -40px;
+      opacity: 0;
+      animation-name: fallAndSway;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes fallAndSway {
+      0% {
+        transform: translate3d(0, -10px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.72;
+      }
+      50% {
+        transform: translate3d(var(--sway, 35px), 52vh, 0) rotate(180deg);
+        opacity: 0.55;
+      }
+      88% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translate3d(calc(var(--sway, 35px) * -0.4), 108vh, 0) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Opening Splash Screen Transition */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(74, 144, 217, 0.25), transparent 52%),
+        radial-gradient(circle at 85% 85%, rgba(232, 155, 45, 0.12), transparent 40%),
+        linear-gradient(160deg, #0b1b3a 0%, #132c59 55%, #09152e 100%);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.9s ease;
+    }
+
+    #splash-screen.hidden-splash {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-card {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 28px;
+      padding: 2.75rem 2rem;
+      background: linear-gradient(180deg, rgba(29, 63, 122, 0.55) 0%, rgba(11, 27, 58, 0.88) 100%);
+      border: 1px solid rgba(214, 232, 255, 0.28);
+      box-shadow:
+        0 24px 70px rgba(4, 10, 24, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 0 0 8px rgba(74, 144, 217, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Glowing interactive button */
+    .heart-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.9rem 2.1rem;
+      border-radius: 9999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2b62b0 0%, #4a90d9 50%, #1d3f7a 100%);
+      border: 1px solid rgba(214, 232, 255, 0.55);
+      box-shadow:
+        0 0 22px rgba(74, 144, 217, 0.45),
+        0 8px 24px rgba(4, 12, 30, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+      cursor: pointer;
+    }
+
+    .heart-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 0 32px rgba(74, 144, 217, 0.72),
+        0 10px 28px rgba(4, 12, 30, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .heart-btn:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    /* Main letter reveal animation */
+    #letter-wrapper {
+      position: relative;
+      z-index: 10;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.9s ease 0.25s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    #letter-wrapper.visible-letter {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Traditional lined parchment paper */
+    .parchment-paper {
+      position: relative;
+      background-color: #f9fbff;
+      background-image:
+        /* Soft left double margin line like classic stationery */
+        linear-gradient(to right,
+          transparent 0,
+          transparent 34px,
+          rgba(74, 144, 217, 0.22) 34px,
+          rgba(74, 144, 217, 0.22) 35.5px,
+          transparent 35.5px,
+          transparent 39px,
+          rgba(232, 155, 45, 0.16) 39px,
+          rgba(232, 155, 45, 0.16) 40px,
+          transparent 40px
+        ),
+        /* Delicate horizontal writing lines */
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 35px,
+          rgba(74, 144, 217, 0.16) 35px,
+          rgba(74, 144, 217, 0.16) 36px
+        ),
+        /* Warm parchment-to-icy-blue subtle paper glow */
+        linear-gradient(180deg, #fcfaf4 0%, #f7faff 48%, #eef4fc 100%);
+      border: 2px solid rgba(29, 63, 122, 0.35);
+      box-shadow:
+        0 28px 80px rgba(3, 10, 26, 0.58),
+        0 4px 16px rgba(11, 27, 58, 0.28),
+        inset 0 0 60px rgba(214, 232, 255, 0.45),
+        inset 0 0 0 8px rgba(255, 255, 255, 0.65),
+        inset 0 0 0 10px rgba(29, 63, 122, 0.18);
+      border-radius: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .parchment-paper {
+        background-image:
+          linear-gradient(to right,
+            transparent 0,
+            transparent 16px,
+            rgba(74, 144, 217, 0.18) 16px,
+            rgba(74, 144, 217, 0.18) 17px,
+            transparent 17px
+          ),
+          repeating-linear-gradient(
+            to bottom,
+            transparent 0px,
+            transparent 31px,
+            rgba(74, 144, 217, 0.14) 31px,
+            rgba(74, 144, 217, 0.14) 32px
+          ),
+          linear-gradient(180deg, #fcfaf4 0%, #f7faff 48%, #eef4fc 100%);
+      }
+    }
+
+    /* Corner SVG flourishes */
+    .corner-flourish {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    @media (max-width: 640px) {
+      .corner-flourish {
+        width: 68px;
+        height: 68px;
+      }
+    }
+
+    .corner-tl { top: 10px; left: 10px; }
+    .corner-tr { top: 10px; right: 10px; transform: scaleX(-1); }
+    .corner-bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+    .corner-br { bottom: 10px; right: 10px; transform: scale(-1, -1); }
+
+    /* Smooth poem language fade */
+    .poem-content {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .poem-content.switching {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  </style>
+</head>
+<body class="talavera-bg antialiased">
+  <!-- Subtle Floating Petals & Sparkles Background Layer -->
+  <div id="petals-layer" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       INTERACTIVE OPENING SPLASH SCREEN
+       ========================================================= -->
+  <section id="splash-screen" aria-label="Bienvenida para Isa">
+    <div class="splash-card">
+      <!-- Top Talavera & Marigold Floral SVG Crown -->
+      <div class="flex justify-center mb-5" aria-hidden="true">
+        <svg viewBox="0 0 260 64" class="w-56 sm:w-64 h-auto drop-shadow">
+          <!-- Flowing blue vines -->
+          <path d="M18 38 C52 12, 82 48, 114 32" fill="none" stroke="#4a90d9" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M242 38 C208 12, 178 48, 146 32" fill="none" stroke="#4a90d9" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Small sky-blue leaves -->
+          <ellipse cx="48" cy="24" rx="7" ry="3.2" transform="rotate(-24 48 24)" fill="#d6e8ff" opacity="0.85"/>
+          <ellipse cx="78" cy="39" rx="6.5" ry="3" transform="rotate(20 78 39)" fill="#4a90d9" opacity="0.9"/>
+          <ellipse cx="212" cy="24" rx="7" ry="3.2" transform="rotate(24 212 24)" fill="#d6e8ff" opacity="0.85"/>
+          <ellipse cx="182" cy="39" rx="6.5" ry="3" transform="rotate(-20 182 39)" fill="#4a90d9" opacity="0.9"/>
+
+          <!-- Left Marigold (Cempasúchil) -->
+          <g transform="translate(88, 30)">
+            <circle r="10" fill="#e89b2d" opacity="0.9"/>
+            <circle r="7" fill="#f6c46d" opacity="0.95"/>
+            <circle r="3" fill="#0b1b3a"/>
+          </g>
+
+          <!-- Center Talavera Blue Blossom -->
+          <g transform="translate(130, 30)">
+            <ellipse cx="0" cy="-12" rx="5" ry="8" fill="#d6e8ff"/>
+            <ellipse cx="0" cy="12" rx="5" ry="8" fill="#d6e8ff"/>
+            <ellipse cx="-12" cy="0" rx="8" ry="5" fill="#d6e8ff"/>
+            <ellipse cx="12" cy="0" rx="8" ry="5" fill="#d6e8ff"/>
+            <ellipse cx="-8.5" cy="-8.5" rx="5" ry="7" transform="rotate(-45 -8.5 -8.5)" fill="#4a90d9"/>
+            <ellipse cx="8.5" cy="-8.5" rx="5" ry="7" transform="rotate(45 8.5 -8.5)" fill="#4a90d9"/>
+            <ellipse cx="-8.5" cy="8.5" rx="5" ry="7" transform="rotate(45 -8.5 8.5)" fill="#4a90d9"/>
+            <ellipse cx="8.5" cy="8.5" rx="5" ry="7" transform="rotate(-45 8.5 8.5)" fill="#4a90d9"/>
+            <circle r="5.5" fill="#e89b2d"/>
+            <circle r="2.2" fill="#0b1b3a"/>
+          </g>
+
+          <!-- Right Marigold (Cempasúchil) -->
+          <g transform="translate(172, 30)">
+            <circle r="10" fill="#e89b2d" opacity="0.9"/>
+            <circle r="7" fill="#f6c46d" opacity="0.95"/>
+            <circle r="3" fill="#0b1b3a"/>
+          </g>
+
+          <!-- Tiny gold dots -->
+          <circle cx="28" cy="34" r="2" fill="#f6c46d"/>
+          <circle cx="232" cy="34" r="2" fill="#f6c46d"/>
+        </svg>
+      </div>
+
+      <!-- Small uppercase label -->
+      <p class="font-ui text-[10px] sm:text-xs tracking-[0.26em] uppercase text-[#d6e8ff]/85 mb-3">
+        UNA PEQUEÑA SORPRESA, HECHA PARA TI
+      </p>
+
+      <!-- Big cursive heading -->
+      <h1 class="font-script text-7xl sm:text-8xl text-white drop-shadow-[0_4px_20px_rgba(74,144,217,0.55)] leading-none my-2">
+        Isa
+      </h1>
+
+      <!-- Delicate gold-blue divider -->
+      <div class="flex items-center justify-center gap-3 my-5 text-[#f6c46d]/80" aria-hidden="true">
+        <span class="h-px w-12 bg-gradient-to-r from-transparent to-[#d6e8ff]/60"></span>
+        <span class="text-xs">✦</span>
+        <span class="h-px w-12 bg-gradient-to-l from-transparent to-[#d6e8ff]/60"></span>
+      </div>
+
+      <!-- Romantic intro text -->
+      <p class="font-poem italic text-xl sm:text-2xl leading-relaxed text-[#e8f1ff] max-w-md mx-auto mb-8">
+        “Si pudiera pintar todo lo que siento por ti, llenaría cada lienzo con todos los tonos de azul...”
+      </p>
+
+      <!-- Interactive glowing button -->
+      <button id="open-heart-btn" type="button" class="heart-btn">
+        <span>ABRE MI CORAZÓN</span>
+        <span aria-hidden="true">♡</span>
+      </button>
+
+      <!-- Footer line -->
+      <p class="font-ui text-[10px] sm:text-xs tracking-[0.24em] uppercase text-[#f6c46d]/90 mt-8">
+        CON CARIÑO, ZIYAD
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN POEM PAGE (TRADITIONAL LINED PARCHMENT)
+       ========================================================= -->
+  <main id="letter-wrapper" class="min-h-screen px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center justify-center">
+    <!-- Subtle Top Controls Bar -->
+    <div class="w-full max-w-3xl flex flex-wrap items-center justify-between gap-3 mb-5 px-1">
+      <button
+        id="replay-btn"
+        type="button"
+        class="font-ui text-[11px] sm:text-xs tracking-[0.14em] uppercase text-[#d6e8ff] hover:text-white bg-[#1d3f7a]/55 hover:bg-[#1d3f7a]/85 border border-[#d6e8ff]/30 px-4 py-2 rounded-full transition-all backdrop-blur-sm shadow"
+      >
+        ← Volver al inicio
+      </button>
+
+      <button
+        id="lang-toggle-btn"
+        type="button"
+        class="font-ui text-[11px] sm:text-xs tracking-[0.12em] uppercase text-[#0b1b3a] bg-[#d6e8ff] hover:bg-white border border-[#4a90d9]/40 px-4 py-2 rounded-full transition-all shadow-md font-medium"
+      >
+        Leer versión original
+      </button>
+    </div>
+
+    <!-- Parchment Love Letter Card -->
+    <article class="parchment-paper w-full max-w-3xl px-7 sm:px-14 md:px-20 py-14 sm:py-16 md:py-20 text-center">
+      <!-- 4 Talavera & Marigold Inline SVG Corner Flourishes -->
+      <svg class="corner-flourish corner-tl" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M8 92 L8 24 Q8 8 24 8 L92 8" fill="none" stroke="#1d3f7a" stroke-width="2" opacity="0.65"/>
+        <path d="M16 80 L16 28 Q16 16 28 16 L80 16" fill="none" stroke="#4a90d9" stroke-width="1" opacity="0.5"/>
+        <!-- Corner Marigold -->
+        <g transform="translate(23,23)">
+          <circle r="9" fill="#e89b2d" opacity="0.9"/>
+          <circle r="6" fill="#f6c46d"/>
+          <circle r="2.6" fill="#1d3f7a"/>
+        </g>
+        <!-- Blue Talavera Leaves -->
+        <ellipse cx="44" cy="18" rx="8" ry="3.5" transform="rotate(-12 44 18)" fill="#1d3f7a" opacity="0.8"/>
+        <ellipse cx="18" cy="44" rx="3.5" ry="8" transform="rotate(-12 18 44)" fill="#1d3f7a" opacity="0.8"/>
+        <ellipse cx="62" cy="15" rx="6" ry="2.6" fill="#4a90d9" opacity="0.75"/>
+        <ellipse cx="15" cy="62" rx="2.6" ry="6" fill="#4a90d9" opacity="0.75"/>
+        <circle cx="37" cy="36" r="2.2" fill="#e89b2d"/>
+      </svg>
+
+      <svg class="corner-flourish corner-tr" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M8 92 L8 24 Q8 8 24 8 L92 8" fill="none" stroke="#1d3f7a" stroke-width="2" opacity="0.65"/>
+        <path d="M16 80 L16 28 Q16 16 28 16 L80 16" fill="none" stroke="#4a90d9" stroke-width="1" opacity="0.5"/>
+        <g transform="translate(23,23)">
+          <circle r="9" fill="#e89b2d" opacity="0.9"/>
+          <circle r="6" fill="#f6c46d"/>
+          <circle r="2.6" fill="#1d3f7a"/>
+        </g>
+        <ellipse cx="44" cy="18" rx="8" ry="3.5" transform="rotate(-12 44 18)" fill="#1d3f7a" opacity="0.8"/>
+        <ellipse cx="18" cy="44" rx="3.5" ry="8" transform="rotate(-12 18 44)" fill="#1d3f7a" opacity="0.8"/>
+        <ellipse cx="62" cy="15" rx="6" ry="2.6" fill="#4a90d9" opacity="0.75"/>
+        <ellipse cx="15" cy="62" rx="2.6" ry="6" fill="#4a90d9" opacity="0.75"/>
+        <circle cx="37" cy="36" r="2.2" fill="#e89b2d"/>
+      </svg>
+
+      <svg class="corner-flourish corner-bl" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M8 92 L8 24 Q8 8 24 8 L92 8" fill="none" stroke="#1d3f7a" stroke-width="2" opacity="0.65"/>
+        <path d="M16 80 L16 28 Q16 16 28 16 L80 16" fill="none" stroke="#4a90d9" stroke-width="1" opacity="0.5"/>
+        <g transform="translate(23,23)">
+          <circle r="9" fill="#e89b2d" opacity="0.9"/>
+          <circle r="6" fill="#f6c46d"/>
+          <circle r="2.6" fill="#1d3f7a"/>
+        </g>
+        <ellipse cx="44" cy="18" rx="8" ry="3.5" transform="rotate(-12 44 18)" fill="#1d3f7a" opacity="0.8"/>
+        <ellipse cx="18" cy="44" rx="3.5" ry="8" transform="rotate(-12 18 44)" fill="#1d3f7a" opacity="0.8"/>
+        <ellipse cx="62" cy="15" rx="6" ry="2.6" fill="#4a90d9" opacity="0.75"/>
+        <ellipse cx="15" cy="62" rx="2.6" ry="6" fill="#4a90d9" opacity="0.75"/>
+        <circle cx="37" cy="36" r="2.2" fill="#e89b2d"/>
+      </svg>
+
+      <svg class="corner-flourish corner-br" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M8 92 L8 24 Q8 8 24 8 L92 8" fill="none" stroke="#1d3f7a" stroke-width="2" opacity="0.65"/>
+        <path d="M16 80 L16 28 Q16 16 28 16 L80 16" fill="none" stroke="#4a90d9" stroke-width="1" opacity="0.5"/>
+        <g transform="translate(23,23)">
+          <circle r="9" fill="#e89b2d" opacity="0.9"/>
+          <circle r="6" fill="#f6c46d"/>
+          <circle r="2.6" fill="#1d3f7a"/>
+        </g>
+        <ellipse cx="44" cy="18" rx="8" ry="3.5" transform="rotate(-12 44 18)" fill="#1d3f7a" opacity="0.8"/>
+        <ellipse cx="18" cy="44" rx="3.5" ry="8" transform="rotate(-12 18 44)" fill="#1d3f7a" opacity="0.8"/>
+        <ellipse cx="62" cy="15" rx="6" ry="2.6" fill="#4a90d9" opacity="0.75"/>
+        <ellipse cx="15" cy="62" rx="2.6" ry="6" fill="#4a90d9" opacity="0.75"/>
+        <circle cx="37" cy="36" r="2.2" fill="#e89b2d"/>
+      </svg>
+
+      <!-- Small Header Label -->
+      <p class="font-ui text-[10px] sm:text-xs tracking-[0.28em] uppercase text-[#4a90d9] mb-2">
+        Para Isa
+      </p>
+
+      <!-- Title -->
+      <h2 id="poem-title" class="font-script text-5xl sm:text-6xl md:text-7xl text-[#0b1b3a] leading-tight mb-2">
+        Ella, mi Noor-e-Jahan
+      </h2>
+
+      <!-- Subtitle -->
+      <p id="poem-subtitle" class="font-poem italic text-lg sm:text-2xl text-[#1d3f7a]/85 mb-6">
+        Y yo, sus recuerdos de papel.
+      </p>
+
+      <!-- Ornamental Top Divider -->
+      <div class="flex items-center justify-center gap-3 mb-9 text-[#e89b2d]" aria-hidden="true">
+        <span class="h-px w-16 sm:w-24 bg-gradient-to-r from-transparent to-[#1d3f7a]/45"></span>
+        <span class="text-sm tracking-widest">• ✦ •</span>
+        <span class="h-px w-16 sm:w-24 bg-gradient-to-l from-transparent to-[#1d3f7a]/45"></span>
+      </div>
+
+      <!-- Dynamic Poem Container -->
+      <div id="poem-body" class="poem-content space-y-1 text-[#132645] text-[1.18rem] sm:text-[1.35rem] leading-[1.78] font-medium">
+        <!-- Populated by JavaScript for clean Spanish / Roman Urdu toggle -->
+      </div>
+
+      <!-- Ornamental Bottom Divider -->
+      <div class="flex items-center justify-center gap-3 mt-10 mb-5 text-[#e89b2d]" aria-hidden="true">
+        <span class="h-px w-16 sm:w-24 bg-gradient-to-r from-transparent to-[#1d3f7a]/45"></span>
+        <span class="text-sm tracking-widest">• ✦ •</span>
+        <span class="h-px w-16 sm:w-24 bg-gradient-to-l from-transparent to-[#1d3f7a]/45"></span>
+      </div>
+
+      <!-- Signature -->
+      <p class="font-script text-5xl sm:text-6xl text-[#1d3f7a] mt-2 mb-1">
+        ~ Ziyad
+      </p>
+      <p class="font-ui text-[10px] tracking-[0.22em] uppercase text-[#6e8bb0] mt-2">
+        Con todo mi corazón, bajo un cielo azul
+      </p>
+    </article>
+  </main>
+
+  <script>
+    // =========================================================
+    // POEM DATA (SPANISH & ORIGINAL ROMAN URDU)
+    // =========================================================
+    const poems = {
+      es: {
+        title: "Ella, mi Noor-e-Jahan",
+        subtitle: "Y yo, sus recuerdos de papel.",
+        toggleText: "Leer versión original",
+        stanzas: [
+          [
+            "Ella es mi Noor-e-Jahan, mi luz y mi poesía,",
+            "y yo, apenas recuerdos de papel que el tiempo se llevaría."
+          ],
+          [
+            "Ni con las palabras más difíciles mi sentir podría explicar,",
+            "ni con los versos más profundos mis pensamientos podría revelar."
+          ],
+          [
+            "No te separes de mí ahora, mi vida, mi dulce querer,",
+            "deja sobre mis hombros tus dolores; por ti los sabré sostener."
+          ],
+          [
+            "No te enfades conmigo, mi señora, no me niegues tu mirar,",
+            "cuéntame todas tus desilusiones; contigo las quiero llevar."
+          ],
+          [
+            "Tú surcas los cielos cual halcón, majestuosa y altiva,",
+            "y yo, un ave herida en la tierra, con el alma cautiva."
+          ],
+          [
+            "Una sola súplica guardo dentro de mi corazón:",
+            "no dejes que tus dulces palabras abandonen tu voz."
+          ],
+          [
+            "Cuéntame, si lo deseas, las historias que tu alma escondía,",
+            "memorizaré cada palabra, como un tesoro que guardaría."
+          ],
+          [
+            "De Dios te he pedido, en mis plegarias y desvelos,",
+            "mas tú jamás pronuncias mi nombre, aunque el tuyo elevo a los cielos."
+          ],
+          [
+            "No pude mostrarte cuánto cambiaste mi existencia,",
+            "ni hacerme digno de tu amor, pese a toda mi insistencia."
+          ],
+          [
+            "No supe expresar el anhelo que en mi pecho habitaba,",
+            "pues tan perdido estaba en amarte que hasta mi razón olvidaba."
+          ],
+          [
+            "Y ya no podré expresar este amor con versos ni poesía:",
+            "hay sentimientos que ni las palabras alcanzarían..."
+          ],
+          [
+            "porque ella es mi Noor-e-Jahan, mi luz, mi eternidad,",
+            "y yo, apenas sus recuerdos de papel, aferrados a su inmensidad."
+          ]
+        ]
+      },
+      ur: {
+        title: "Woh meri Noor-e-Jahan",
+        subtitle: "Aur mein uski kaghzi yaaden.",
+        toggleText: "Leer en español",
+        stanzas: [
+          [
+            "Woh meri Noor-e-Jahan,",
+            "Aur mein uski kaghzi yaaden"
+          ],
+          [
+            "In mushkil lafzon se bhi apni baaton ko na bata paun",
+            "In gehre Alfaaz se bhi apne khayalon ko na suna paun"
+          ],
+          [
+            "Mujhse ab juda na hona meri Jaan,",
+            "Apne Dard mere upar de join"
+          ],
+          [
+            "Mujhse ab khafa na hona meri saheba,",
+            "Apni nirashiyaan mujhse bol jao"
+          ],
+          [
+            "Aap aasmaan Mein udti jaisi shaheen,",
+            "Mei is zameen pe ek parqatri parinda"
+          ],
+          [
+            "Ek guazaarish rahin jo meri,",
+            "In meethi baaton ko apne lub se na chodna"
+          ],
+          [
+            "Aap suna dijiye apne dil ki kahani,",
+            "Mei Yaad karlunga har lafz ko zubani"
+          ],
+          [
+            "Rab se terihi talab rahi,",
+            "Lekin aap leti mera Naam nahi"
+          ],
+          [
+            "Zaahir na kar paya apne fark se mei,",
+            "Qaabil na banpaaya apne dard se mei"
+          ],
+          [
+            "Das nahi paya apne dil ki talab jo Mein,",
+            "Pyaar Mein mashghool tha hi itna Mein"
+          ],
+          [
+            "Nahin izhaar Kar paunga Yeh shaayari kyunke,",
+            "Woh meri Noor-e-Jahan,",
+            "Aur Mein uski kaghzi yaaden."
+          ]
+        ]
+      }
+    };
+
+    let currentLang = "es";
+
+    // Render poem stanzas with delicate ornamental dividers
+    function renderPoem(lang) {
+      const data = poems[lang];
+      const titleEl = document.getElementById("poem-title");
+      const subtitleEl = document.getElementById("poem-subtitle");
+      const bodyEl = document.getElementById("poem-body");
+      const toggleBtn = document.getElementById("lang-toggle-btn");
+
+      titleEl.textContent = data.title;
+      subtitleEl.textContent = data.subtitle;
+      toggleBtn.textContent = data.toggleText;
+
+      bodyEl.innerHTML = data.stanzas
+        .map((stanza, index) => {
+          const linesHtml = stanza
+            .map((line) => `<p class="my-0">${line}</p>`)
+            .join("");
+
+          const dividerHtml =
+            index < data.stanzas.length - 1
+              ? `<div class="py-3 text-[#4a90d9]/65 text-xs tracking-[0.35em] select-none" aria-hidden="true">• <span class="text-[#e89b2d]">✦</span> •</div>`
+              : "";
+
+          return `<div class="stanza">${linesHtml}</div>${dividerHtml}`;
+        })
+        .join("");
+    }
+
+    // Create subtle floating sky-blue sparkles and marigold petals
+    function initFloatingElements() {
+      const layer = document.getElementById("petals-layer");
+      const count = 20;
+      const shapes = [
+        { char: "✦", colors: ["#d6e8ff", "#4a90d9", "#f6c46d"], minSize: 10, maxSize: 15 },
+        { char: "•", colors: ["#d6e8ff", "#7eb6f0", "#f6c46d"], minSize: 12, maxSize: 18 },
+        { char: "❀", colors: ["#e89b2d", "#4a90d9", "#d6e8ff"], minSize: 11, maxSize: 16 }
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        const group = shapes[i % shapes.length];
+        const color = group.colors[i % group.colors.length];
+        const size = group.minSize + Math.random() * (group.maxSize - group.minSize);
+        const left = Math.random() * 100;
+        const duration = 14 + Math.random() * 16;
+        const delay = Math.random() * -20;
+        const sway = (Math.random() > 0.5 ? 1 : -1) * (20 + Math.random() * 45);
+
+        el.className = "floating-item";
+        el.textContent = group.char;
+        el.style.left = `${left}%`;
+        el.style.fontSize = `${size}px`;
+        el.style.color = color;
+        el.style.animationDuration = `${duration}s`;
+        el.style.animationDelay = `${delay}s`;
+        el.style.setProperty("--sway", `${sway}px`);
+
+        layer.appendChild(el);
+      }
+    }
+
+    // Initialize interactions
+    document.addEventListener("DOMContentLoaded", () => {
+      renderPoem(currentLang);
+      initFloatingElements();
+
+      const splash = document.getElementById("splash-screen");
+      const letterWrapper = document.getElementById("letter-wrapper");
+      const openBtn = document.getElementById("open-heart-btn");
+      const replayBtn = document.getElementById("replay-btn");
+      const toggleBtn = document.getElementById("lang-toggle-btn");
+      const poemBody = document.getElementById("poem-body");
+
+      // Open the love letter
+      openBtn.addEventListener("click", () => {
+        splash.classList.add("hidden-splash");
+        letterWrapper.classList.add("visible-letter");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Replay opening splash screen
+      replayBtn.addEventListener("click", () => {
+        splash.classList.remove("hidden-splash");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Toggle between Spanish and original Roman Urdu poem
+      toggleBtn.addEventListener("click", () => {
+        poemBody.classList.add("switching");
+        setTimeout(() => {
+          currentLang = currentLang === "es" ? "ur" : "es";
+          renderPoem(currentLang);
+          poemBody.classList.remove("switching");
+        }, 260);
+      });
+    });
+  </script>
+</body>
+</html>
